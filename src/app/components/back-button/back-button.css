@@ -1,0 +1,48 @@
+:host {
+  display: inline-flex;
+}
+
+.back-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid #dddddd;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #222222;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.back-button:hover {
+  border-color: #b0b0b0;
+  background: #f7f7f7;
+}
+
+.back-button:focus-visible {
+  outline: 2px solid #222222;
+  outline-offset: 3px;
+}
+
+.back-button svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.back-button.compact {
+  width: 40px;
+  justify-content: center;
+  padding: 0;
+}

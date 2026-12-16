@@ -1,0 +1,42 @@
+.tp-page {
+  min-height: 70vh;
+  background: #fff;
+}
+
+.tp-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+.tp-heading {
+  margin-bottom: 24px;
+}
+
+.tp-heading h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.tp-heading p,
+.tp-empty {
+  color: #717171;
+}
+
+.tp-listing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 28px 20px;
+}
+
+@media (max-width: 600px) {
+  .tp-section {
+    padding: 24px 16px 40px;
+  }
+
+  .tp-listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+}

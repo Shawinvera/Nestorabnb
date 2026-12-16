@@ -1,0 +1,7 @@
+@for (cat of categories; track cat.id) {
+  <button (click)="select(cat.id)" class="ab-cat-chip"
+          [class.active]="selected() === cat.id">
+    <span class="ab-cat-icon">{{ cat.icon }}</span>
+    <span class="ab-cat-label">{{ cat.label }}</span>
+  </button>
+}

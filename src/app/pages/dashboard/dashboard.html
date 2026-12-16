@@ -1,0 +1,228 @@
+<div class="db-page">
+  @if (hasSearch()) {
+    <section class="db-section db-search-results">
+      <div class="db-row-head">
+        <div>
+          <h1 class="db-row-title">Stays matching your search</h1>
+          <p class="db-search-summary">{{ searchLabel() }}</p>
+        </div>
+        <span class="db-search-count">{{ searchResults().length }} stays</span>
+      </div>
+
+      @if (searchResults().length) {
+        <div class="db-search-result-grid">
+          @for (listing of searchResults(); track listing.id) {
+            <a class="db-prop-card db-search-result-card"
+               [routerLink]="['/listing', listing.id]"
+               [queryParams]="route.snapshot.queryParams">
+              <div class="db-prop-img-wrap">
+                @if (listing.images[0]) {
+                  <img [src]="listing.images[0]" [alt]="listing.title" class="db-prop-img">
+                }
+                @if (listing.instantBook) {
+                  <span class="db-card-badge">Instant book</span>
+                }
+              </div>
+              <p class="db-prop-title">{{ listing.title }}</p>
+              <p class="db-prop-price">
+                {{ listing.location.city }} · KSh {{ listing.pricePerNight.toLocaleString() }} / night
+                <span class="db-prop-rating">★ {{ listing.rating }}</span>
+              </p>
+              <p class="db-search-guests">Up to {{ listing.maxGuests }} guests</p>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="db-search-empty">
+          <h2>No stays match your search</h2>
+          <p>Try a different location or reduce the number of guests.</p>
+        </div>
+      }
+    </section>
+  } @else {
+    @if (weekendGetaways().length) {
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       1. Weekend getaways near you
+  ══════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngTemplateOutlet="propRow; context:{
+    title: 'Weekend getaways near you',
+    link: '/dashboard',
+    cards: weekendGetaways()
+  }"></ng-container>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       4. Popular homes in Mombasa
+  ══════════════════════════════════════════════════════════════════ -->
+  @if (mombasaHomes().length) {
+    <ng-container *ngTemplateOutlet="propRow; context:{
+      title: 'Popular homes in Mombasa',
+      link: '/dashboard',
+      cards: mombasaHomes()
+    }"></ng-container>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       5. Check out homes in Diani Beach
+  ══════════════════════════════════════════════════════════════════ -->
+  @if (dianiHomes().length) {
+    <ng-container *ngTemplateOutlet="propRow; context:{
+      title: 'Check out homes in Diani Beach',
+      link: '/dashboard',
+      cards: dianiHomes()
+    }"></ng-container>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       8. Available in Naivasha this weekend
+  ══════════════════════════════════════════════════════════════════ -->
+  @if (naivashaWeekend().length) {
+    <ng-container *ngTemplateOutlet="propRow; context:{
+      title: 'Available in Naivasha this weekend',
+      link: '/dashboard',
+      cards: naivashaWeekend()
+    }"></ng-container>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       9. Homes near Nairobi (last row)
+  ══════════════════════════════════════════════════════════════════ -->
+  @if (nairobiHomes().length) {
+    <ng-container *ngTemplateOutlet="propRow; context:{
+      title: 'Popular homes near Nairobi',
+      link: '/dashboard',
+      cards: nairobiHomes()
+    }"></ng-container>
+  }
+
+    } @else {
+      <section class="db-section db-search-empty">
+        <h1>No stays listed yet</h1>
+        <p>Published listings will appear here.</p>
+      </section>
+    }
+  }
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     Reusable property row template
+══════════════════════════════════════════════════════════════════ -->
+<ng-template #propRow let-title="title" let-link="link" let-cards="cards">
+  <section class="db-section">
+    <div class="db-row-head">
+      <h2 class="db-row-title">{{ title }}
+        <a [routerLink]="link" class="db-row-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </h2>
+      <div class="db-scroll-btns">
+        <button class="db-arr" (click)="scroll(propertyRow, -1)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="db-arr" (click)="scroll(propertyRow, 1)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="db-scroll-row" #propertyRow>
+      @for (card of cards; track card.id) {
+        <div class="db-prop-card">
+          <div class="db-prop-img-wrap">
+            <img [src]="card.img" [alt]="card.title" class="db-prop-img">
+            <a class="db-prop-image-link"
+               [routerLink]="['/listing', card.id]"
+               [queryParams]="route.snapshot.queryParams"
+               [attr.aria-label]="'View ' + card.title"></a>
+            @if (card.badge) {
+              <span class="db-card-badge">{{ card.badge }}</span>
+            }
+            <button class="db-heart" [class.saved]="card.saved" (click)="toggleSaved(card)">
+              <svg width="16" height="16" viewBox="0 0 32 32">
+                <path d="M16 28c7-4.73 14-10 14-17a6.98 6.98 0 0 0-7-7c-1.8 0-3.58.68-4.95 2.05L16 8.1l-2.05-2.05a6.98 6.98 0 0 0-9.9 9.9L16 28z"
+                      [attr.fill]="card.saved ? '#FF385C' : 'rgba(0,0,0,0)'"
+                      [attr.stroke]="card.saved ? 'none' : '#fff'" stroke-width="2"/>
+              </svg>
+            </button>
+          </div>
+          <a class="db-prop-copy-link"
+             [routerLink]="['/listing', card.id]"
+             [queryParams]="route.snapshot.queryParams">
+            <p class="db-prop-title">{{ card.title }}</p>
+            <p class="db-prop-price">{{ card.subtitle }}
+              @if (card.rating) {
+                <span class="db-prop-rating">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="#222"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  {{ card.rating }}
+                </span>
+              }
+            </p>
+          </a>
+        </div>
+      }
+    </div>
+  </section>
+</ng-template>
+
+<div class="db-chat-widget">
+  @if (chatOpen()) {
+    <section class="db-chat-panel" role="dialog" aria-modal="false" aria-labelledby="db-chat-title">
+      <header class="db-chat-header">
+        <div>
+          <h2 id="db-chat-title">Nestora assistant</h2>
+          <p>Here to help you plan your stay</p>
+        </div>
+        <button type="button" class="db-chat-close" aria-label="Close chat"
+                (click)="chatOpen.set(false)">×</button>
+      </header>
+
+      <div class="db-chat-thread" aria-live="polite" aria-relevant="additions text">
+        @for (message of chatMessages(); track $index) {
+          <div class="db-chat-message" [class.db-chat-message-guest]="message.sender === 'guest'">
+            <p>{{ message.text }}</p>
+            @if (message.listings?.length) {
+              <div class="db-chat-listings">
+                @for (listing of message.listings; track listing.id) {
+                  <a [routerLink]="['/listing', listing.id]" [queryParams]="route.snapshot.queryParams">
+                    <strong>{{ listing.title }}</strong>
+                    <span>{{ listing.location.city }} · KSh {{ listing.pricePerNight.toLocaleString() }} / night</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (chatMessages().length === 1) {
+        <div class="db-chat-prompts" aria-label="Suggested questions">
+          <button type="button" (click)="sendChatMessage('Find stays')">Find stays</button>
+          <button type="button" (click)="sendChatMessage('How do I book?')">How do I book?</button>
+          <button type="button" (click)="sendChatMessage('How do I become a host?')">Become a host</button>
+        </div>
+      }
+
+      <form class="db-chat-form" (submit)="$event.preventDefault(); sendChatMessage()">
+        <input type="text" aria-label="Message the assistant" placeholder="Ask Nestora…"
+               [value]="chatInput()" (input)="chatInput.set($any($event.target).value)">
+        <button type="submit" aria-label="Send message" [disabled]="!chatInput().trim()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+  }
+
+  <button type="button" class="db-chat-launcher"
+          [attr.aria-label]="chatOpen() ? 'Close chat assistant' : 'Open chat assistant'"
+          [attr.aria-expanded]="chatOpen()" (click)="chatOpen.update(open => !open)">
+    @if (chatOpen()) {
+      <span aria-hidden="true">×</span>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+      </svg>
+    }
+    <span>{{ chatOpen() ? 'Close chat' : 'Chat with us' }}</span>
+  </button>
+</div>

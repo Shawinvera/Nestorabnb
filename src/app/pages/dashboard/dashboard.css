@@ -1,0 +1,706 @@
+.db-page {
+  background: #ffffff;
+  color: #222222;
+  /* Edge spacing for the first/last section (sections add the rest). */
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* ── Wide search bar ─────────────────────────────────────────────────── */
+.db-search-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px 8px;
+  background: #fff;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.db-search-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  height: 66px;
+  border: 1px solid #dddddd;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.db-search-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 24px;
+  cursor: pointer;
+  transition: background 0.15s;
+  height: 100%;
+  min-width: 0;
+}
+.db-search-field:hover { background: #f7f7f7; }
+.db-search-where { flex: 1.4; }
+
+.db-field-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #222222;
+  margin-bottom: 3px;
+  line-height: 1;
+}
+
+.db-field-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #767676;
+  font-family: inherit;
+  width: 100%;
+  padding: 0;
+}
+.db-field-input::placeholder { color: #aaaaaa; }
+
+.db-sep {
+  width: 1px;
+  height: 36px;
+  background: #dddddd;
+  flex-shrink: 0;
+}
+
+.db-search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #FF385C;
+  border: none;
+  cursor: pointer;
+  margin: 0 7px 0 8px;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.15s;
+}
+.db-search-btn:hover { background: #d90b63; transform: scale(1.05); }
+
+/* ── Section wrapper ─────────────────────────────────────────────────── */
+.db-section {
+  padding: 32px 8px 8px;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+/* ── Row header ──────────────────────────────────────────────────────── */
+.db-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.db-row-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.db-row-arrow {
+  display: flex;
+  align-items: center;
+  color: #222222;
+  transition: transform 0.15s;
+}
+.db-row-arrow:hover { transform: translateX(3px); }
+
+.db-scroll-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.db-arr {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #dddddd;
+  background: #fff;
+  color: #222222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.db-arr:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+/* ── Shared scroll row ───────────────────────────────────────────────── */
+.db-scroll-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 24px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.db-scroll-row::-webkit-scrollbar { display: none; }
+
+/* ── Property card (DashCard) ────────────────────────────────────────── */
+.db-prop-card {
+  flex-shrink: 0;
+  width: 220px;
+  scroll-snap-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.db-prop-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ebebeb;
+  margin-bottom: 8px;
+}
+
+.db-prop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.db-prop-card:hover .db-prop-img { transform: scale(1.04); }
+
+.db-prop-image-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.db-prop-copy-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.db-card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  background: rgba(255,255,255,0.93);
+  color: #222222;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  backdrop-filter: blur(4px);
+}
+
+.db-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+}
+.db-heart:hover { transform: scale(1.15); }
+
+.db-prop-title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #222222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.db-prop-price {
+  margin: 0;
+  font-size: 12px;
+  color: #767676;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.db-prop-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: #222222;
+  font-weight: 500;
+}
+
+/* ── Experience / memory card ────────────────────────────────────────── */
+.db-exp-card {
+  flex-shrink: 0;
+  width: 210px;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.db-exp-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ebebeb;
+  margin-bottom: 8px;
+}
+
+.db-exp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.db-exp-card:hover .db-exp-img { transform: scale(1.04); }
+
+.db-exp-title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #222222;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.db-exp-price {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: #767676;
+}
+
+.db-exp-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  font-size: 12px;
+  color: #222222;
+}
+
+/* ── Services row ────────────────────────────────────────────────────── */
+.db-service-card {
+  flex-shrink: 0;
+  width: 120px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.db-service-img-wrap {
+  width: 110px;
+  height: 110px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f7f7f7;
+  transition: box-shadow 0.15s;
+}
+.db-service-card:hover .db-service-img-wrap {
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+}
+
+.db-search-summary {
+  margin: 6px 0 0;
+  color: #717171;
+  font-size: 13px;
+}
+
+.db-search-count {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #f7f7f7;
+  color: #484848;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.db-search-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 26px 16px;
+}
+
+.db-prop-card.db-search-result-card {
+  width: auto;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.db-search-guests {
+  margin: 4px 0 0;
+  color: #717171;
+  font-size: 12px;
+}
+
+.db-search-empty {
+  padding: 40px 24px;
+  border: 1px solid #ebebeb;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.db-search-empty h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.db-search-empty p {
+  margin: 0;
+  color: #717171;
+}
+
+.db-chat-widget {
+  position: fixed;
+  z-index: 45;
+  right: 24px;
+  bottom: 24px;
+  font-family: inherit;
+}
+
+.db-chat-launcher {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 28px;
+  background: #ff385c;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+
+.db-chat-launcher svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.db-chat-launcher:focus-visible,
+.db-chat-close:focus-visible,
+.db-chat-form button:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 3px;
+}
+
+.db-chat-panel {
+  position: absolute;
+  right: 0;
+  bottom: 66px;
+  display: flex;
+  width: 360px;
+  height: min(520px, calc(100dvh - 120px));
+  min-height: 360px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e8e8e8;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+
+.db-chat-header {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff8f8;
+  border-bottom: 1px solid #f0e5e5;
+}
+
+.db-chat-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.db-chat-header p {
+  margin: 3px 0 0;
+  color: #717171;
+  font-size: 12px;
+}
+
+.db-chat-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #555;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.db-chat-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.db-chat-message {
+  max-width: 90%;
+  align-self: flex-start;
+  padding: 11px 13px;
+  border-radius: 14px 14px 14px 4px;
+  background: #f5f5f5;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.db-chat-message p {
+  margin: 0;
+}
+
+.db-chat-message-guest {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: #ff385c;
+  color: #fff;
+}
+
+.db-chat-listings {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.db-chat-listings a {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #222;
+  text-decoration: none;
+}
+
+.db-chat-listings strong {
+  font-size: 12px;
+}
+
+.db-chat-listings span {
+  color: #717171;
+  font-size: 11px;
+}
+
+.db-chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0 14px 12px;
+}
+
+.db-chat-prompts button {
+  padding: 7px 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 18px;
+  background: #fff;
+  color: #444;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.db-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 6px 7px 6px 14px;
+  border: 1px solid #ddd;
+  border-radius: 26px;
+}
+
+.db-chat-form input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+}
+
+.db-chat-form button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #ff385c;
+  color: #fff;
+  cursor: pointer;
+}
+
+.db-chat-form button:disabled {
+  background: #e5e5e5;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.db-chat-form button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.db-service-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.db-service-card:hover .db-service-img { transform: scale(1.06); }
+
+.db-service-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #222222;
+  text-align: center;
+}
+
+/* ── Explore (round image) ───────────────────────────────────────────── */
+.db-explore-card {
+  flex-shrink: 0;
+  width: 160px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.db-explore-img-wrap {
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ebebeb;
+  transition: box-shadow 0.15s;
+}
+.db-explore-card:hover .db-explore-img-wrap { box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+
+.db-explore-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.db-explore-card:hover .db-explore-img { transform: scale(1.06); }
+
+.db-explore-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #222222;
+  text-align: center;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .db-search-wrap { padding: 14px 0; }
+  .db-search-bar  { max-width: 100%; height: 56px; }
+  .db-field-label { display: none; }
+  .db-search-field { padding: 0 14px; }
+  .db-search-btn { width: 44px; height: 44px; }
+  .db-sep { height: 28px; }
+  .db-section { padding: 20px 0 4px; }
+  .db-row-title { font-size: 17px; }
+  .db-row-head { margin-bottom: 12px; }
+  .db-prop-card  { width: 160px; }
+  .db-exp-card   { width: 155px; }
+  .db-service-card { width: 110px; }
+  .db-service-img { width: 64px; height: 64px; }
+  .db-explore-img-wrap { width: 110px; height: 110px; }
+  .db-explore-card { width: 120px; }
+  .db-heart { width: 40px; height: 40px; }
+}
+
+@media (max-width: 480px) {
+  .db-chat-widget {
+    right: 14px;
+    bottom: 16px;
+  }
+  .db-chat-launcher {
+    min-height: 48px;
+    padding: 0 16px;
+  }
+  .db-chat-panel {
+    position: fixed;
+    right: 12px;
+    bottom: 76px;
+    width: calc(100vw - 24px);
+    height: min(68dvh, 520px);
+    min-height: 320px;
+  }
+  .db-scroll-row { gap: 10px; }
+  .db-prop-card  { width: 140px; }
+  .db-exp-card   { width: 135px; }
+  .db-service-card { width: 100px; }
+  .db-service-img { width: 56px; height: 56px; }
+  .db-explore-img-wrap { width: 100px; height: 100px; }
+  .db-explore-card { width: 108px; }
+  .db-scroll-btns { display: none; }
+}

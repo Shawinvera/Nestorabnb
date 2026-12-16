@@ -1,0 +1,229 @@
+.signin-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* ── Background ───────────────────────────────────────────────────── */
+.signin-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.signin-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.signin-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.30) 100%
+  );
+}
+
+/* ── Card ─────────────────────────────────────────────────────────── */
+.signin-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px 36px 36px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── Logo ─────────────────────────────────────────────────────────── */
+.signin-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  margin-bottom: 28px;
+}
+
+.signin-logo-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.signin-logo-text {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #FF385C;
+  letter-spacing: -0.04em;
+}
+
+/* ── Headings ─────────────────────────────────────────────────────── */
+.signin-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #222222;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.signin-sub {
+  margin: 0 0 28px;
+  font-size: 14px;
+  color: #767676;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ── Error ────────────────────────────────────────────────────────── */
+.signin-error {
+  width: 100%;
+  padding: 12px 14px;
+  background: #fff2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #dc2626;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* ── Google button ────────────────────────────────────────────────── */
+.signin-google-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 52px;
+  border: 1.5px solid #dddddd;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, box-shadow 0.15s, border-color 0.15s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.signin-google-btn:hover:not(:disabled) {
+  background: #f7f7f7;
+  border-color: #aaaaaa;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.signin-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.signin-google-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ── Spinner ──────────────────────────────────────────────────────── */
+.signin-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid #dddddd;
+  border-top-color: #FF385C;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Divider / legal ──────────────────────────────────────────────── */
+.signin-divider {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #aaaaaa;
+  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.signin-divider a {
+  color: #767676;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.signin-divider a:hover {
+  color: #222222;
+}
+
+/* ── Back link ────────────────────────────────────────────────────── */
+.signin-back {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #767676;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.signin-back:hover {
+  color: #222222;
+}
+
+@media (max-width: 768px) {
+  .signin-page {
+    padding: 16px 12px;
+    align-items: flex-start;
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 480px) {
+  .signin-card {
+    padding: 28px 20px;
+    border-radius: 14px;
+  }
+
+  .signin-title {
+    font-size: 20px;
+  }
+
+  .signin-logo {
+    margin-bottom: 20px;
+  }
+
+  .signin-google-btn {
+    height: 48px;
+    font-size: 14px;
+    gap: 10px;
+  }
+
+  .signin-sub {
+    margin-bottom: 22px;
+  }
+}

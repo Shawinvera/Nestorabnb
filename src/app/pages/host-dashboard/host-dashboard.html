@@ -1,0 +1,395 @@
+<div class="host-setup">
+  <header class="setup-header">
+    <div class="setup-brand-group">
+      <app-back-button />
+      <a class="brand-mark" routerLink="/" aria-label="Nestora home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4.7 24.5a3 3 0 0 0 2.7 4.3h17.2a3 3 0 0 0 2.7-4.3L16 3Zm0 10.1 5.2 9.8a5.8 5.8 0 0 1-10.4 0l5.2-9.8Z"/></svg>
+        <span>Nestora</span>
+      </a>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="quiet-button" (click)="showHelp.set(true)">Questions?</button>
+      @if (showListingModal()) {
+        <button type="button" class="quiet-button" (click)="saveAndExit()">Save &amp; close</button>
+      }
+    </div>
+  </header>
+
+  @if (finished()) {
+    <main class="success-screen">
+      <div class="success-icon">✓</div>
+      <p class="eyebrow">You're on your way</p>
+      <h1>Your listing is ready</h1>
+      <p class="intro">“{{ createdListing()?.title }}” has been saved. You can manage it from your host dashboard.</p>
+      <div class="success-actions">
+        <button class="primary-button" type="button" routerLink="/dashboard">Go to dashboard</button>
+        <button class="text-button" type="button" (click)="startAnotherListing()">Create another listing</button>
+      </div>
+    </main>
+  } @else {
+    <main class="host-landing">
+      <section class="landing-copy">
+        <p class="eyebrow">Host on Nestora</p>
+        <h1>Share your place with people looking for a stay that feels like home.</h1>
+        <p class="intro">Tell us about your place, add a few photos, and set the details guests need to book with confidence.</p>
+        <button class="primary-button" type="button" (click)="openListingModal()">
+          {{ hasSavedDraft() ? 'Continue your listing' : 'Create your listing' }}
+        </button>
+        <p class="privacy-note">Your progress is saved as you go. You can close the form and come back later.</p>
+      </section>
+      <div class="start-photo" role="img" aria-label="A welcoming holiday home"></div>
+    </main>
+  }
+
+  @if (showListingModal() && !finished()) {
+    <div class="listing-backdrop" (click)="saveAndExit()" (keydown.escape)="saveAndExit()">
+      <section class="listing-modal" role="dialog" aria-modal="true" aria-labelledby="listing-modal-title"
+               (click)="$event.stopPropagation()">
+        <header class="listing-modal-header">
+          <div>
+            <p class="eyebrow">Your place, your way</p>
+            <h2 id="listing-modal-title">Create your listing</h2>
+            <p>Complete the sections below, then publish when you're ready.</p>
+          </div>
+          <button type="button" class="modal-close" aria-label="Save and close form" (click)="saveAndExit()">×</button>
+        </header>
+
+        @if (error()) {
+          <div class="form-error modal-error" role="alert">{{ error() }}</div>
+        }
+
+        <form class="listing-form" (ngSubmit)="publish()">
+          <div class="listing-modal-body">
+            <section id="listing-section-0" class="form-section narrow-step">
+              <p class="eyebrow">Location</p>
+              <h3>Where is your place?</h3>
+              <p class="intro">Your exact address stays private until a guest books.</p>
+              <div class="search-wrap">
+                <span aria-hidden="true">⌕</span>
+                <input id="address-search" name="addressSearch" [(ngModel)]="draft.addressSearch"
+                       (ngModelChange)="showAddressSuggestions.set(true)"
+                       placeholder="Enter a city or address" autocomplete="off">
+              </div>
+              @if (showAddressSuggestions() && draft.addressSearch.trim()) {
+                <div class="location-suggestions">
+                  @for (location of matchingLocations; track location.city) {
+                    <button type="button" (click)="selectLocation(location)">
+                      <span class="pin-icon">⌖</span>
+                      <span><strong>{{ location.city }}</strong><small>{{ location.subtitle }}, {{ location.country }}</small></span>
+                    </button>
+                  } @empty {
+                    <p class="empty-hint">No match yet. Choose the closest city, then enter the full address below.</p>
+                  }
+                </div>
+              }
+            </section>
+
+            <section id="listing-section-1" class="form-section narrow-step">
+              <p class="eyebrow">Address</p>
+              <h3>Confirm your address</h3>
+              <p class="intro">Guests see the general area before booking, not your street address.</p>
+              <div class="form-stack">
+                <label class="select-field">
+                  <span>Country / region</span>
+                  <select name="country" [(ngModel)]="draft.country">
+                    <option>Kenya</option><option>Uganda</option><option>Tanzania</option><option>Rwanda</option>
+                  </select>
+                </label>
+                <input class="text-field" name="buildingName" [(ngModel)]="draft.buildingName" placeholder="Building name (optional)">
+                <input class="text-field" name="streetAddress" [(ngModel)]="draft.streetAddress" placeholder="Street address">
+                <input class="text-field" name="unit" [(ngModel)]="draft.unit" placeholder="Unit, floor, building (optional)">
+                <div class="field-pair">
+                  <input class="text-field" name="city" [(ngModel)]="draft.city" (ngModelChange)="updateMapLocation()" placeholder="City / town">
+                  <input class="text-field" name="region" [(ngModel)]="draft.region" placeholder="County / region">
+                </div>
+                <input class="text-field" name="postalCode" [(ngModel)]="draft.postalCode" placeholder="Postal code (optional)">
+              </div>
+            </section>
+
+            <section id="listing-section-2" class="form-section">
+              <p class="eyebrow">Your place</p>
+              <h3>Which best describes your place?</h3>
+              <p class="intro">Choose the category that will help guests find you.</p>
+              <div class="choice-grid property-grid">
+                @for (type of propertyTypes; track type.value) {
+                  <button type="button" class="choice-card" [class.selected]="draft.propertyType === type.value"
+                          (click)="selectPropertyType(type.value)">
+                    <span class="choice-icon">{{ type.icon }}</span><span>{{ type.label }}</span>
+                  </button>
+                }
+              </div>
+            </section>
+
+            <section id="listing-section-3" class="form-section">
+              <p class="eyebrow">Guest access</p>
+              <h3>What type of place will guests have?</h3>
+              <p class="intro">This helps guests know what to expect during their stay.</p>
+              <div class="option-stack">
+                @for (space of spaceTypes; track space.value) {
+                  <button type="button" class="option-card" [class.selected]="draft.spaceType === space.value"
+                          (click)="selectSpaceType(space.value)">
+                    <span><strong>{{ space.title }}</strong><small>{{ space.description }}</small></span>
+                    <span class="option-icon">{{ space.icon }}</span>
+                  </button>
+                }
+              </div>
+            </section>
+
+            <section id="listing-section-4" class="form-section">
+              <p class="eyebrow">Map location</p>
+              <h3>Choose how guests see your place on a map</h3>
+              <p class="intro">Your full address is only shared after a booking is confirmed.</p>
+              <div class="map-card">
+                <app-leaflet-map [pins]="mapPins()" [center]="mapCenter()" [zoom]="12" height="340px"></app-leaflet-map>
+              </div>
+              <p class="privacy-note">Approximate area: {{ draft.city || 'Choose a city' }}, {{ draft.country }}</p>
+            </section>
+
+            <section id="listing-section-5" class="form-section narrow-step">
+              <p class="eyebrow">The basics</p>
+              <h3>Share some basics about your place</h3>
+              <p class="intro">You can add more details, like bed types, after you publish.</p>
+              <div class="counter-list">
+                @for (item of counterItems; track item.key) {
+                  <div class="counter-row">
+                    <span>{{ item.label }}</span>
+                    <div class="counter-controls">
+                      <button type="button" [attr.aria-label]="'Decrease ' + item.label" (click)="changeCount(item.key, -1)">−</button>
+                      <strong>{{ draft[item.key] }}</strong>
+                      <button type="button" [attr.aria-label]="'Increase ' + item.label" (click)="changeCount(item.key, 1)">+</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+
+            <section id="listing-section-6" class="form-section">
+              <p class="eyebrow">Amenities</p>
+              <h3>What can guests enjoy at your place?</h3>
+              <p class="intro">Select everything you offer. You can update this list at any time.</p>
+              @for (group of amenityGroups; track group.title) {
+                <div class="amenity-group">
+                  <h4>{{ group.title }}</h4>
+                  <div class="choice-grid amenity-grid">
+                    @for (item of group.items; track item) {
+                      <button type="button" class="amenity-card" [class.selected]="draft.amenities.includes(item)"
+                              (click)="toggleItem('amenities', item)">
+                        <span class="amenity-check">{{ draft.amenities.includes(item) ? '✓' : '+' }}</span>{{ item }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </section>
+
+            <section id="listing-services" class="form-section narrow-step">
+              <p class="eyebrow">Services</p>
+              <h3>What extra services do you offer?</h3>
+              <p class="intro">Add services guests can request. Published services will also appear on the Services page.</p>
+              <div class="search-wrap">
+                <span aria-hidden="true">✦</span>
+                <input type="text" name="serviceName" maxlength="80" [(ngModel)]="serviceNameInput"
+                       placeholder="For example, airport pickup"
+                       aria-label="Service name"
+                       (keydown.enter)="$event.preventDefault(); addService()">
+                <button type="button" class="text-button"
+                        [disabled]="!serviceNameInput.trim()" (click)="addService()">Add service</button>
+              </div>
+              @if (draft.services.length) {
+                <div class="safety-list">
+                  @for (service of draft.services; track service) {
+                    <div class="safety-option">
+                      <span>{{ service }}</span>
+                      <button type="button" class="text-button" [attr.aria-label]="'Remove ' + service"
+                              (click)="removeService(service)">×</button>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p class="privacy-note">No services added yet.</p>
+              }
+            </section>
+
+            <section id="listing-section-7" class="form-section">
+              <p class="eyebrow">Photos</p>
+              <h3>Add photos of your place</h3>
+              <p class="intro">Add at least 5 good photos and up to 10. You can change them later.</p>
+              <input id="host-photos" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp"
+                     multiple (change)="onPhotoSelect($event)">
+              @if (photoPreviews.length === 0) {
+                <label class="upload-dropzone" for="host-photos">
+                  <span class="camera-icon">▣</span>
+                  <strong>Choose photos from your device</strong>
+                  <span>JPG, PNG or WebP · up to 8 MB each</span>
+                  <span class="upload-button">Add photos</span>
+                </label>
+              } @else {
+                <div class="photo-grid">
+                  @for (preview of photoPreviews; track preview; let index = $index) {
+                    <div class="photo-item">
+                      <img [src]="preview" [alt]="'Listing photo ' + (index + 1)">
+                      @if (index === 0) { <span class="cover-label">Cover photo</span> }
+                      <button type="button" class="remove-photo" (click)="removePhoto(index)" [attr.aria-label]="'Remove photo ' + (index + 1)">×</button>
+                    </div>
+                  }
+                  @if (photoPreviews.length < 10) {
+                    <label class="add-photo-tile" for="host-photos">＋<span>Add more</span></label>
+                  }
+                </div>
+              }
+              <p class="photo-count">{{ photoPreviews.length }} / 10 photos · at least 5 required</p>
+            </section>
+
+            <section id="listing-section-8" class="form-section narrow-step">
+              <p class="eyebrow">First impressions</p>
+              <h3>Give your place a title</h3>
+              <p class="intro">Short titles work best. You can always change it later.</p>
+              <textarea class="large-textarea title-input" name="title" maxlength="50" [(ngModel)]="draft.title"
+                        placeholder="Example: Peaceful apartment near Nairobi National Park"></textarea>
+              <div class="character-count">{{ draft.title.length }} / 50</div>
+            </section>
+
+            <section id="listing-section-9" class="form-section">
+              <p class="eyebrow">Stand out</p>
+              <h3>What makes your place special?</h3>
+              <p class="intro">Choose up to 2 highlights to help guests discover your place.</p>
+              <div class="pill-grid">
+                @for (highlight of highlights; track highlight) {
+                  <button type="button" class="selectable-pill" [class.selected]="draft.highlights.includes(highlight)"
+                          (click)="toggleItem('highlights', highlight, 2)">
+                    <span>{{ draft.highlights.includes(highlight) ? '✓' : '＋' }}</span>{{ highlight }}
+                  </button>
+                }
+              </div>
+              <p class="selection-note">{{ draft.highlights.length }} of 2 highlights selected</p>
+            </section>
+
+            <section id="listing-section-10" class="form-section narrow-step">
+              <p class="eyebrow">Your description</p>
+              <h3>Tell guests about your place</h3>
+              <p class="intro">Share what makes it comfortable, memorable, or a great base for exploring.</p>
+              <textarea class="large-textarea description-input" name="description" maxlength="1000"
+                        [(ngModel)]="draft.description"
+                        placeholder="You'll have a great time at this comfortable place to stay..."></textarea>
+              <div class="character-count">{{ draft.description.length }} / 1000</div>
+            </section>
+
+            <section id="listing-section-11" class="form-section">
+              <p class="eyebrow">Reservations</p>
+              <h3>Pick your booking settings</h3>
+              <p class="intro">You can change this at any time.</p>
+              <div class="option-stack">
+                <button type="button" class="option-card" [class.selected]="!draft.instantBook" (click)="draft.instantBook = false">
+                  <span><strong>Approve booking requests</strong><small>Review each reservation before it’s confirmed.</small><em>Recommended for new hosts</em></span>
+                  <span class="option-icon">▦</span>
+                </button>
+                <button type="button" class="option-card" [class.selected]="draft.instantBook" (click)="draft.instantBook = true">
+                  <span><strong>Use Instant Book</strong><small>Let eligible guests book automatically.</small></span>
+                  <span class="option-icon">ϟ</span>
+                </button>
+              </div>
+            </section>
+
+            <section id="listing-section-12" class="form-section narrow-step">
+              <p class="eyebrow">Price</p>
+              <h3>Set your nightly price</h3>
+              <p class="intro">You can adjust it for weekends and seasons later.</p>
+              <label class="price-field">
+                <span>Base price · KSh per night</span>
+                <span class="currency-input"><span>KSh</span><input type="number" min="1" name="price" [(ngModel)]="draft.price"></span>
+              </label>
+              <div class="price-tip"><span>💡</span><p>New hosts often start with a competitive price while building their first reviews.</p></div>
+            </section>
+
+            <section id="listing-section-13" class="form-section">
+              <p class="eyebrow">Help guests book</p>
+              <h3>Add discounts</h3>
+              <p class="intro">Promotions can help your place stand out and get those first bookings.</p>
+              <div class="discount-list">
+                <label class="discount-card">
+                  <span class="discount-percent">20%</span>
+                  <span class="discount-copy"><strong>New listing promotion</strong><small>Offer a discount to your first guests.</small></span>
+                  <input type="checkbox" name="newListingPromotion" [(ngModel)]="draft.newListingPromotion">
+                </label>
+                <label class="discount-card">
+                  <span class="discount-percent"><input aria-label="Last-minute discount percent" type="number" min="0" max="90" name="lastMinuteDiscount" [(ngModel)]="draft.lastMinuteDiscount"></span>
+                  <span class="discount-copy"><strong>Last-minute discount</strong><small>For stays booked 14 days or less before arrival.</small></span>
+                  <input type="checkbox" [checked]="draft.lastMinuteDiscount > 0" (change)="draft.lastMinuteDiscount = $any($event.target).checked ? 5 : 0">
+                </label>
+                <label class="discount-card">
+                  <span class="discount-percent"><input aria-label="Weekly discount percent" type="number" min="0" max="90" name="weeklyDiscount" [(ngModel)]="draft.weeklyDiscount"></span>
+                  <span class="discount-copy"><strong>Weekly discount</strong><small>For stays of 7 nights or more.</small></span>
+                  <input type="checkbox" [checked]="draft.weeklyDiscount > 0" (change)="draft.weeklyDiscount = $any($event.target).checked ? 10 : 0">
+                </label>
+              </div>
+            </section>
+
+            <section id="listing-section-14" class="form-section narrow-step">
+              <p class="eyebrow">Guest safety</p>
+              <h3>Share safety details</h3>
+              <p class="intro">Disclose anything on the property that guests should know about.</p>
+              <div class="safety-list">
+                @for (option of safetyOptions; track option.value) {
+                  <label class="safety-option">
+                    <span>{{ option.label }}</span>
+                    <input type="checkbox" [checked]="draft.safetyDetails.includes(option.value)"
+                           (change)="toggleItem('safetyDetails', option.value)">
+                  </label>
+                }
+              </div>
+              <div class="info-panel">
+                <strong>Important things to know</strong>
+                <p>Indoor cameras that monitor living spaces are not allowed. Disclose all exterior cameras and safety devices to guests.</p>
+                <p>Follow local laws and make sure your listing information is accurate.</p>
+              </div>
+            </section>
+
+            <section id="listing-section-15" class="form-section narrow-step">
+              <p class="eyebrow">Final details</p>
+              <h3>Provide your residential address</h3>
+              <p class="intro">We need this to help verify your host account. Guests won’t see this information.</p>
+              <div class="form-stack">
+                <label class="select-field">
+                  <span>Country / region</span>
+                  <select name="residentialCountry" [(ngModel)]="draft.country">
+                    <option>Kenya</option><option>Uganda</option><option>Tanzania</option><option>Rwanda</option>
+                  </select>
+                </label>
+                <input class="text-field" name="residentialAddress" [(ngModel)]="draft.residentialAddress"
+                       placeholder="Building and street address">
+              </div>
+              <p class="privacy-note">This private information is used for account verification and is never shown on your public listing.</p>
+            </section>
+          </div>
+
+          <footer class="listing-modal-footer">
+            <button type="button" class="back-button" (click)="saveAndExit()">Save and close</button>
+            <button type="submit" class="primary-button" [disabled]="publishing()">
+              {{ publishing() ? 'Publishing…' : 'Publish listing' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (showHelp()) {
+    <div class="modal-backdrop" (click)="showHelp.set(false)" (keydown.escape)="showHelp.set(false)">
+      <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" aria-label="Close help" (click)="showHelp.set(false)">×</button>
+        <p class="eyebrow">Here to help</p>
+        <h2 id="help-title">Questions about listing your place?</h2>
+        <p class="intro">Open a question below for a quick answer. Your progress stays saved while you get help.</p>
+        <div class="faq-list">
+          @for (item of helpItems; track item.question) {
+            <details>
+              <summary>{{ item.question }}<span>＋</span></summary>
+              <p>{{ item.answer }}</p>
+            </details>
+          }
+        </div>
+        <button type="button" class="primary-button modal-done" (click)="showHelp.set(false)">Got it</button>
+      </section>
+    </div>
+  }
+</div>

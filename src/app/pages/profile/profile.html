@@ -1,0 +1,163 @@
+<main class="profile-page">
+  <header class="profile-topbar">
+    <app-back-button />
+    <a class="profile-brand" routerLink="/" aria-label="Nestora home">
+      <svg class="profile-brand-mark" viewBox="0 0 1000 1000" aria-hidden="true">
+        <path d="M499.3 736.7c-51-64-81-120.1-91-168.1-10-39-6-70 11-93 18-27 45-40 80-40s62 13 80 40c17 23 21 54 11 93-10 48-40 104.2-91 168.1zm362.2 43c-7 47-39 86-83 105-85 37-169.1-22-241.1-102 119.1-149.1 141.1-265.1 90.1-348.1-29-48-78-72-128.1-72-51 0-100 24-128.1 72-51 83-29 199 90.1 348.1-72 80-156.1 139.1-241.1 102-44-19-76-58-83-105-14-82 44-148.1 109.1-217.1 54-57 110.1-116.1 143.1-186.1 17-35 27-72 36-108.1 8-32 15-63 24-91 23-71 79-123.1 144.1-123.1 65 0 121.1 52 144.1 123.1 9 28 16 59 24 91 9 36.1 19 73.1 36 108.1 33 70 89.1 129.1 143.1 186.1 65 69 123.1 135.1 109.1 217.1z"/>
+      </svg>
+      <span>nestora</span>
+    </a>
+    <nav class="profile-top-links" aria-label="Account navigation">
+      <a routerLink="/host">Host dashboard</a>
+      <a routerLink="/trips">My trips</a>
+    </nav>
+    <div class="profile-top-actions">
+      <a class="profile-switch-link" routerLink="/dashboard">Switch to traveling</a>
+      <a class="profile-top-avatar" routerLink="/profile" [attr.aria-label]="name() + ' profile'">
+        @if (avatar()) {
+          <img [src]="avatar()" [alt]="name()">
+        } @else {
+          {{ initials() }}
+        }
+      </a>
+    </div>
+  </header>
+
+  @if (auth.user()) {
+    <div class="profile-shell" [class.profile-shell-editing]="editing()">
+      @if (!editing()) {
+        <aside class="profile-sidebar">
+          <h1>Profile</h1>
+          <button type="button" class="profile-side-link" [class.active]="section() === 'about'"
+                  (click)="section.set('about')">
+            <span class="profile-side-icon">👤</span>
+            <span>About me</span>
+          </button>
+          <button type="button" class="profile-side-link" [class.active]="section() === 'connections'"
+                  (click)="section.set('connections')">
+            <span class="profile-side-icon">♧</span>
+            <span>Connections</span>
+          </button>
+        </aside>
+      }
+
+      <section class="profile-content">
+        @if (editing()) {
+          <div class="profile-edit-heading">
+            <h1>My profile</h1>
+            <p>Hosts and guests can see your profile. Add a few details to help people get to know you.</p>
+          </div>
+
+          <div class="profile-edit-layout">
+            <div class="profile-photo-column">
+              <div class="profile-large-avatar">
+                @if (avatar()) {
+                  <img [src]="avatar()" [alt]="name() + ' profile photo'">
+                } @else {
+                  <span>{{ initials() }}</span>
+                }
+              </div>
+              <label class="profile-add-photo">
+                <span aria-hidden="true">▣</span>
+                {{ avatarPreview() ? 'Change photo' : 'Add photo' }}
+                <input type="file" accept="image/*" (change)="selectAvatar($event)">
+              </label>
+            </div>
+
+            <div class="profile-prompts">
+              @for (prompt of prompts; track prompt.key) {
+                <label class="profile-prompt">
+                  <span class="profile-prompt-icon" aria-hidden="true">{{ prompt.icon }}</span>
+                  <span class="profile-prompt-field">
+                    <span class="profile-prompt-label">{{ prompt.label }}</span>
+                    <input type="text" [value]="answers()[prompt.key]" [placeholder]="prompt.placeholder"
+                           (input)="setAnswer(prompt.key, $any($event.target).value)">
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+
+          @if (error()) {
+            <p class="profile-error" role="alert">{{ error() }}</p>
+          }
+
+          <div class="profile-edit-footer">
+            <button type="button" class="profile-cancel-button" (click)="cancelEditing()">Cancel</button>
+            <button type="button" class="profile-done-button" (click)="saveProfile()">Done</button>
+          </div>
+        } @else if (section() === 'about') {
+          <div class="profile-content-heading">
+            <h1>About me</h1>
+            <button type="button" class="profile-edit-button" (click)="editing.set(true)">Edit</button>
+          </div>
+
+          @if (savedMessage()) {
+            <p class="profile-saved-message" role="status">{{ savedMessage() }}</p>
+          }
+
+          <div class="profile-overview-grid">
+            <article class="profile-identity-card">
+              <div class="profile-card-avatar">
+                @if (avatar()) {
+                  <img [src]="avatar()" [alt]="name()">
+                } @else {
+                  <span>{{ initials() }}</span>
+                }
+              </div>
+              <h2>{{ name() }}</h2>
+              <p>{{ role() }}</p>
+            </article>
+
+            <aside class="profile-completion-card">
+              <h2>Complete your profile</h2>
+              <p>Your profile helps other hosts and guests get to know you before you meet.</p>
+              <button type="button" class="profile-primary-button" (click)="editing.set(true)">Get started</button>
+            </aside>
+          </div>
+
+          @if (completedPrompts().length) {
+            <div class="profile-facts">
+              @for (prompt of completedPrompts(); track prompt.key) {
+                <div class="profile-fact">
+                  <span aria-hidden="true">{{ prompt.icon }}</span>
+                  <div>
+                    <strong>{{ prompt.label }}</strong>
+                    <p>{{ answers()[prompt.key] }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="profile-divider"></div>
+          <button type="button" class="profile-reviews-row" (click)="reviewsExpanded.update(value => !value)"
+                  [attr.aria-expanded]="reviewsExpanded()">
+            <span aria-hidden="true">▤</span>
+            <span>Show reviews I’ve written</span>
+            <span class="profile-review-chevron">{{ reviewsExpanded() ? '−' : '+' }}</span>
+          </button>
+          @if (reviewsExpanded()) {
+            <p class="profile-reviews-empty">Your written reviews will appear here after you review a stay.</p>
+          }
+        } @else {
+          <div class="profile-content-heading">
+            <h1>Connections</h1>
+          </div>
+          <div class="profile-connections-empty">
+            <div class="profile-connections-icon" aria-hidden="true">♧</div>
+            <h2>Your connections will appear here</h2>
+            <p>When you meet other members on Nestora, you’ll find those connections here.</p>
+            <a class="profile-primary-button" routerLink="/dashboard">Explore stays</a>
+          </div>
+        }
+      </section>
+    </div>
+  } @else {
+    <section class="profile-sign-in">
+      <h1>Sign in to view your profile</h1>
+      <p>Your profile details are available when you’re signed in to Nestora.</p>
+      <a class="profile-primary-button" routerLink="/login">Sign in</a>
+    </section>
+  }
+</main>

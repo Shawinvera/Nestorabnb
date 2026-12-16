@@ -1,0 +1,164 @@
+<main class="trips-page">
+  <div class="trips-shell">
+    <header class="trips-heading">
+      <div>
+        <p class="trips-eyebrow">YOUR NESTORA STAYS</p>
+        <h1>My trips</h1>
+        <p class="trips-subtitle">Keep track of your upcoming plans and past getaways.</p>
+      </div>
+      <a routerLink="/dashboard" class="trips-explore-link">
+        Explore stays
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14m-6-6 6 6-6 6"/>
+        </svg>
+      </a>
+    </header>
+
+    <nav class="trips-tabs" role="tablist" aria-label="Trip status">
+      @for (tab of tabs; track tab.key) {
+        <button type="button" role="tab" [attr.aria-selected]="activeTab() === tab.key"
+                (click)="activeTab.set(tab.key)" class="trips-tab"
+                [class.active]="activeTab() === tab.key">
+          <span class="trips-tab-icon" aria-hidden="true">{{ tab.icon }}</span>
+          <span>{{ tab.label }}</span>
+        </button>
+      }
+    </nav>
+
+    @if (bookings.length) {
+      <section class="trip-list" aria-label="Your bookings">
+        @for (booking of bookings; track booking.id) {
+          <article class="trip-card">
+            <div class="trip-image-wrap">
+              @if (booking.listingImage) {
+                <img [src]="booking.listingImage" [alt]="booking.listingTitle" class="trip-image">
+              } @else {
+                <div class="trip-image-placeholder">
+                  <span aria-hidden="true">⌂</span>
+                  <span>Nestora stay</span>
+                </div>
+              }
+              <span class="trip-status"
+                    [class.status-upcoming]="booking.status === 'upcoming'"
+                    [class.status-completed]="booking.status === 'completed'"
+                    [class.status-cancelled]="booking.status === 'cancelled'">
+                {{ booking.status | titlecase }}
+              </span>
+            </div>
+
+            <div class="trip-content">
+              <div class="trip-title-row">
+                <div>
+                  <h2>{{ booking.listingTitle }}</h2>
+                  <p class="trip-location">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                      <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                    {{ booking.location }}
+                  </p>
+                </div>
+                <div class="trip-total">
+                  <span>Total</span>
+                  <strong>KSh {{ booking.total.toLocaleString() }}</strong>
+                </div>
+              </div>
+
+              <div class="trip-details">
+                <div class="trip-detail">
+                  <span>Check-in</span>
+                  <strong>{{ booking.checkIn | date:'EEE, d MMM yyyy' }}</strong>
+                </div>
+                <div class="trip-detail">
+                  <span>Check-out</span>
+                  <strong>{{ booking.checkOut | date:'EEE, d MMM yyyy' }}</strong>
+                </div>
+                <div class="trip-detail">
+                  <span>Guests</span>
+                  <strong>{{ booking.guests }} {{ booking.guests === 1 ? 'guest' : 'guests' }}</strong>
+                </div>
+                <div class="trip-detail">
+                  <span>Confirmation</span>
+                  <strong class="trip-confirmation">{{ booking.confirmationCode }}</strong>
+                </div>
+              </div>
+
+              <div class="trip-card-actions">
+                @if (booking.status === 'upcoming') {
+                  <button type="button" class="trip-action-secondary">Message host</button>
+                  <button type="button" class="trip-action-cancel"
+                          (click)="cancelConfirmId.set(booking.id)">
+                    Cancel booking
+                  </button>
+                }
+                <a [routerLink]="['/listing', booking.listingId]" class="trip-action-view">
+                  View property
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    } @else {
+      <section class="trips-empty">
+        <div class="trips-empty-icon" aria-hidden="true">
+          @if (activeTab() === 'upcoming') {
+            <svg viewBox="0 0 48 48">
+              <path d="M7 29.5 13.5 23 22 31.5 39 14"/>
+              <path d="M29 14h10v10"/>
+              <path d="M8 37h32"/>
+            </svg>
+          } @else if (activeTab() === 'completed') {
+            <svg viewBox="0 0 48 48">
+              <path d="m7 22 17-14 17 14v18H7z"/>
+              <path d="M18 40V27h12v13"/>
+            </svg>
+          } @else {
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="17"/>
+              <path d="m18 18 12 12m0-12L18 30"/>
+            </svg>
+          }
+        </div>
+        <h2>
+          @if (activeTab() === 'upcoming') {
+            No upcoming trips yet
+          } @else if (activeTab() === 'completed') {
+            No past trips yet
+          } @else {
+            No cancelled trips
+          }
+        </h2>
+        <p>
+          @if (activeTab() === 'upcoming') {
+            Your next adventure starts with finding a place that feels like home.
+          } @else {
+            Your trip history will show up here when you have one.
+          }
+        </p>
+        @if (activeTab() === 'upcoming') {
+          <a routerLink="/dashboard" class="trips-action-primary">Find a stay</a>
+        }
+      </section>
+    }
+  </div>
+</main>
+
+@if (cancelConfirmId()) {
+  <div class="trip-modal-backdrop" (click)="cancelConfirmId.set(null)">
+    <section class="trip-confirm-modal" role="dialog" aria-modal="true"
+             aria-labelledby="cancel-booking-title" (click)="$event.stopPropagation()">
+      <div class="trip-modal-icon" aria-hidden="true">!</div>
+      <h2 id="cancel-booking-title">Cancel this booking?</h2>
+      <p>This can’t be undone. Any refund will depend on the stay’s cancellation policy.</p>
+      <div class="trip-modal-actions">
+        <button type="button" class="trip-action-secondary" (click)="cancelConfirmId.set(null)">
+          Keep booking
+        </button>
+        <button type="button" class="trip-action-danger" (click)="cancelBooking(cancelConfirmId()!)">
+          Yes, cancel
+        </button>
+      </div>
+    </section>
+  </div>
+}

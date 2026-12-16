@@ -1,0 +1,26 @@
+.tp-page {
+  min-height: 70vh;
+  background: #fff;
+}
+
+.tp-empty {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 80px 24px;
+  text-align: center;
+}
+
+.tp-empty h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+}
+
+.tp-empty p {
+  margin: 0 0 24px;
+  color: #717171;
+}
+
+.tp-empty a {
+  color: #a45b40;
+  font-weight: 600;
+}

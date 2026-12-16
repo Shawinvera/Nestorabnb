@@ -1,0 +1,323 @@
+<header class="ab-header" [class.scrolled]="scrolled()" [class.shadow]="scrolled()">
+
+  <!-- ── Row 1: logo · tabs/pill · right actions ───────────────────── -->
+  <nav class="ab-nav-inner">
+
+    <div class="ab-brand-group">
+      <app-back-button [compact]="true" />
+      <a [routerLink]="auth.isLoggedIn() ? '/dashboard' : '/'" class="ab-logo" style="text-decoration:none;">
+        <svg viewBox="0 0 1000 1000" class="ab-logo-icon" fill="#FF385C">
+          <path d="M499.3 736.7c-51-64-81-120.1-91-168.1-10-39-6-70 11-93 18-27 45-40 80-40s62 13 80 40c17 23 21 54 11 93-10 48-40 104.2-91 168.1zm362.2 43c-7 47-39 86-83 105-85 37-169.1-22-241.1-102 119.1-149.1 141.1-265.1 90.1-348.1-29-48-78-72-128.1-72-51 0-100 24-128.1 72-51 83-29 199 90.1 348.1-72 80-156.1 139.1-241.1 102-44-19-76-58-83-105-14-82 44-148.1 109.1-217.1 54-57 110.1-116.1 143.1-186.1 17-35 27-72 36-108.1 8-32 15-63 24-91 23-71 79-123.1 144.1-123.1 65 0 121.1 52 144.1 123.1 9 28 16 59 24 91 9 36.1 19 73.1 36 108.1 33 70 89.1 129.1 143.1 186.1 65 69 123.1 135.1 109.1 217.1z"/>
+        </svg>
+        <span class="ab-logo-text">nestora</span>
+      </a>
+    </div>
+
+    <!-- Category tabs — hidden on landing page -->
+    @if (!isLandingPage()) {
+      <div class="ab-category-tabs">
+        @for (tab of categoryTabs; track tab.key) {
+          <a [routerLink]="tab.route" routerLinkActive="active"
+             [routerLinkActiveOptions]="{ exact: true }"
+             class="ab-cat-tab" style="text-decoration:none;">
+            <span class="ab-cat-tab-icon">{{ tab.icon }}</span>
+            <span class="ab-cat-tab-label">{{ tab.label }}</span>
+          </a>
+        }
+      </div>
+    }
+
+    <!-- Right actions -->
+    <div class="ab-nav-right">
+      <a routerLink="/host" class="ab-host-link" style="text-decoration:none;">Become a host</a>
+
+      <div class="ab-user-menu-wrap">
+        <button class="ab-user-btn" type="button" aria-label="Open menu"
+                [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
+          <svg viewBox="0 0 32 32" style="width:16px;height:16px;fill:#222;display:block;" aria-hidden="true">
+            <path d="M4 6h24v2H4zm0 9h24v2H4zm0 9h24v2H4z"/>
+          </svg>
+          @if (auth.isLoggedIn()) {
+            <img [src]="auth.user()!.avatar" [alt]="auth.user()!.name" class="ab-avatar-img">
+          } @else {
+            <div class="ab-avatar-circle" aria-hidden="true">
+              <svg viewBox="0 0 32 32" style="width:20px;height:20px;fill:#717171;display:block;">
+                <path d="M16 .7C7.56.7.7 7.56.7 16S7.56 31.3 16 31.3 31.3 24.44 31.3 16 24.44.7 16 .7zm0 28c-4.02 0-7.6-1.88-9.96-4.81a12.43 12.43 0 0 1 6.45-4.4A6.5 6.5 0 0 1 9.5 14a6.5 6.5 0 0 1 13 0 6.51 6.51 0 0 1-3 5.49 12.43 12.43 0 0 1 6.45 4.4A13.32 13.32 0 0 1 16 28.7z"/>
+              </svg>
+            </div>
+          }
+        </button>
+      </div>
+
+      <button (click)="toggleMenu()" class="ab-mobile-burger" type="button"
+              aria-label="Open menu" [attr.aria-expanded]="menuOpen()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                [attr.d]="menuOpen() ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Search bar hidden on landing page -->
+  @if (!isLandingPage()) {
+  <div class="ab-search-row">
+    <div class="ab-search-form-wrap">
+      <form class="ab-search-form" (submit)="$event.preventDefault(); search()">
+        <div class="ab-sf-field ab-sf-where" [class.active]="activeSearchPanel() === 'destination'">
+          <span class="ab-sf-label">Where</span>
+          <input class="ab-sf-input" type="text" placeholder="Search destinations"
+                 [value]="destination()"
+                 (focus)="activeSearchPanel.set('destination')"
+                 (input)="destination.set($any($event.target).value); activeSearchPanel.set('destination')">
+        </div>
+        <div class="ab-sf-sep"></div>
+        <button type="button" class="ab-sf-field" [class.active]="activeSearchPanel() === 'dates'"
+                (click)="activeSearchPanel.set(activeSearchPanel() === 'dates' ? null : 'dates')">
+          <span class="ab-sf-label">When</span>
+          <span class="ab-sf-value">{{ dateSummary() || 'Add dates' }}</span>
+        </button>
+        <div class="ab-sf-sep"></div>
+        <button type="button" class="ab-sf-field" [class.active]="activeSearchPanel() === 'guests'"
+                (click)="activeSearchPanel.set(activeSearchPanel() === 'guests' ? null : 'guests')">
+          <span class="ab-sf-label">{{ thirdFieldLabel() }}</span>
+          <span class="ab-sf-value">{{ thirdFieldValue() }}</span>
+        </button>
+        <button type="submit" class="ab-sf-btn" aria-label="Search">
+          <svg viewBox="0 0 32 32" style="width:17px;height:17px;fill:#fff;display:block;">
+            <path d="m13 0c7.18 0 13 5.82 13 13s-5.82 13-13 13-13-5.82-13-13 5.82-13 13-13zm0 2c-6.075 0-11 4.925-11 11s4.925 11 11 11 11-4.925 11-11-4.925-11-11-11zm7.586 19.414 5 5-1.414 1.414-5-5z"/>
+          </svg>
+        </button>
+      </form>
+
+      @if (activeSearchPanel() === 'destination') {
+        <section class="ab-search-popover ab-destination-popover" aria-label="Choose a destination">
+          <p class="ab-popover-heading">Suggested destinations</p>
+          @for (item of filteredDestinations(); track item.name) {
+            <button type="button" class="ab-destination-option" (click)="selectDestination(item.name)">
+              <span class="ab-destination-icon" [class.blue]="item.color === 'blue'"
+                    [class.coral]="item.color === 'coral'" [class.pink]="item.color === 'pink'"
+                    [class.green]="item.color === 'green'">
+                {{ item.icon }}
+              </span>
+              <span class="ab-destination-copy">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.detail }}</span>
+              </span>
+            </button>
+          } @empty {
+            <p class="ab-no-destinations">No destinations match “{{ destination() }}”.</p>
+          }
+        </section>
+      }
+
+      @if (activeSearchPanel() === 'dates') {
+        <section class="ab-search-popover ab-dates-popover" aria-label="Choose dates">
+          <div class="ab-date-mode">
+            <button type="button" [class.selected]="dateMode() === 'dates'"
+                    (click)="dateMode.set('dates')">Dates</button>
+            <button type="button" [class.selected]="dateMode() === 'flexible'"
+                    (click)="dateMode.set('flexible')">Flexible</button>
+          </div>
+          @if (dateMode() === 'dates') {
+            <div class="ab-calendar-nav">
+              <button type="button" class="ab-calendar-arrow" aria-label="Previous month"
+                      (click)="changeCalendarMonth(-1)">‹</button>
+              <button type="button" class="ab-calendar-arrow" aria-label="Next month"
+                      (click)="changeCalendarMonth(1)">›</button>
+            </div>
+            <div class="ab-calendars">
+              @for (calendar of calendarMonths(); track $index) {
+                <div class="ab-calendar">
+                  <h3>{{ calendar.month | date:'MMMM yyyy' }}</h3>
+                  <div class="ab-calendar-grid ab-weekdays">
+                    @for (weekday of weekdays; track $index) {
+                      <span>{{ weekday }}</span>
+                    }
+                  </div>
+                  <div class="ab-calendar-grid">
+                    @for (day of calendar.days; track $index) {
+                      @if (day) {
+                        <button type="button" class="ab-calendar-day"
+                                [class.selected]="isSelectedDate(day)"
+                                [class.in-range]="isInDateRange(day)"
+                                [disabled]="isPastDate(day)"
+                                (click)="selectDate(day)">{{ day.getDate() }}</button>
+                      } @else {
+                        <span class="ab-calendar-empty"></span>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+            <p class="ab-date-hint">Select a check-in date, then a check-out date.</p>
+          } @else {
+            <p class="ab-popover-heading">How long would you like to stay?</p>
+            <div class="ab-flexible-options">
+              @for (option of ['Weekend', 'Week', 'Month']; track option) {
+                <button type="button" [class.selected]="flexibleDateRange() === option"
+                        (click)="flexibleDateRange.set(option); selectedStartDate.set(''); selectedEndDate.set(''); activeSearchPanel.set(null)">
+                  {{ option }}
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (activeSearchPanel() === 'guests') {
+        <section class="ab-search-popover ab-guests-popover" aria-label="Choose guests">
+          @for (category of guestCategories; track category.key) {
+            <div class="ab-guest-row">
+              <div class="ab-guest-copy">
+                <strong>{{ category.label }}</strong>
+                @if (category.detail) {
+                  <span>{{ category.detail }}</span>
+                }
+                @if (category.key === 'pets') {
+                  <span class="ab-service-animal">Bringing a service animal?</span>
+                }
+              </div>
+              <div class="ab-guest-counter">
+                <button type="button" [disabled]="guestCounts()[category.key] === 0"
+                        [attr.aria-label]="'Remove ' + category.label.toLowerCase()"
+                        (click)="updateGuestCount(category.key, -1)">−</button>
+                <span>{{ guestCounts()[category.key] }}</span>
+                <button type="button" [attr.aria-label]="'Add ' + category.label.toLowerCase()"
+                        (click)="updateGuestCount(category.key, 1)">+</button>
+              </div>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Mobile menu -->
+  @if (menuOpen()) {
+    <div class="ab-menu-backdrop" (click)="closeMenu()">
+      <aside class="ab-menu-drawer" role="dialog" aria-modal="true" aria-labelledby="menu-title"
+             (click)="$event.stopPropagation()">
+        <div class="ab-menu-actions">
+          <button type="button" class="ab-menu-icon-button" aria-label="Notifications"
+                  [attr.aria-expanded]="notificationsOpen()"
+                  (click)="notificationsOpen.update(open => !open); menuNotice.set('')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+            </svg>
+          </button>
+          <button type="button" class="ab-menu-icon-button" aria-label="Close menu" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 6-12 12M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <h2 id="menu-title" class="ab-menu-title">Menu</h2>
+        @if (notificationsOpen()) {
+          <p class="ab-menu-notice" role="status">You’re all caught up.</p>
+        }
+
+        <section class="ab-menu-promo">
+          <div class="ab-menu-collage" aria-hidden="true">
+            <img class="ab-menu-photo ab-menu-photo-one" src="/images/landing/naivasha-highlands.jpg" alt="">
+            <img class="ab-menu-photo ab-menu-photo-two" src="/images/landing/mombasa-villa.jpg" alt="">
+            <img class="ab-menu-photo ab-menu-photo-three" src="/images/landing/nairobi-bedroom.jpg" alt="">
+          </div>
+          <h3>New to Nestora?</h3>
+          <p>Discover tips and best practices shared by top-rated hosts.</p>
+          <a routerLink="/host" class="ab-menu-promo-button" (click)="closeMenu()">Get started</a>
+        </section>
+
+        <nav class="ab-menu-list" aria-label="Menu options">
+          <a routerLink="/profile" class="ab-menu-item" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z"/>
+            </svg>
+            <span>Account settings</span>
+          </a>
+          <button type="button" class="ab-menu-item"
+                  (click)="showMenuNotice('Language and currency preferences are coming soon.')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+            </svg>
+            <span>Languages &amp; currency</span>
+          </button>
+          <button type="button" class="ab-menu-item"
+                  (click)="showMenuNotice('Hosting resources will be available here soon.')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h13M8 3v14"/>
+            </svg>
+            <span>Hosting resources</span>
+          </button>
+          <button type="button" class="ab-menu-item"
+                  (click)="showMenuNotice('Help resources are coming soon.')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1.1-1.8 1.4-1.8 3M12 17.5h.01"/>
+            </svg>
+            <span>Get help</span>
+          </button>
+          <button type="button" class="ab-menu-item"
+                  (click)="showMenuNotice('Co-host matching is coming soon.')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="8" r="3"/>
+              <path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h5M19.5 5.5v5"/>
+            </svg>
+            <span>Find a co-host</span>
+          </button>
+          <a routerLink="/host" class="ab-menu-item" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Create a new listing</span>
+          </a>
+          <button type="button" class="ab-menu-item"
+                  (click)="showMenuNotice('Host referrals are coming soon.')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="8" r="3"/>
+              <path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4m-2-2 2 2-2 2"/>
+            </svg>
+            <span>Refer a host</span>
+          </button>
+          <a routerLink="/experiences" class="ab-menu-item" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3"/>
+              <path d="M5 20v-1a7 7 0 0 1 14 0v1M18 4l2 2m0-2-2 2"/>
+            </svg>
+            <span>Refer an experience</span>
+          </a>
+        </nav>
+
+        @if (menuNotice()) {
+          <p class="ab-menu-notice" role="status">{{ menuNotice() }}</p>
+        }
+
+        <div class="ab-menu-footer">
+          @if (auth.isLoggedIn()) {
+            <button type="button" class="ab-menu-item" (click)="logout()">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 3H5v18h5M14 8l4 4-4 4m4-4H9"/>
+              </svg>
+              <span>Log out</span>
+            </button>
+          } @else {
+            <a routerLink="/login" class="ab-menu-item" (click)="closeMenu()">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 3H5v18h5M14 8l4 4-4 4m4-4H9"/>
+              </svg>
+              <span>Sign in</span>
+            </a>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+
+</header>
+
+<div [class]="isLandingPage() ? 'ab-header-spacer-sm' : 'ab-header-spacer'"></div>

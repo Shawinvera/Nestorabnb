@@ -1,0 +1,189 @@
+<!-- ─── Hero ─────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-inner">
+
+    <!-- Search card (left) -->
+    <div class="hero-search-card fade-up">
+      <h1>Find places to stay in Kenya</h1>
+      <p class="hero-sub">From Nairobi city apartments to Mara safari lodges and Diani beach villas — your perfect Kenyan stay starts here.</p>
+
+      <form class="hero-form" (submit)="$event.preventDefault(); search()">
+        <div class="hf-field">
+          <label class="hf-label">Location</label>
+          <input class="hf-input" type="text" placeholder="Nairobi, Mombasa, Diani…"
+                 [value]="destination()" (input)="destination.set($any($event.target).value)">
+        </div>
+        <div class="hf-row">
+          <div class="hf-field hf-half">
+            <label class="hf-label">Check in</label>
+            <input class="hf-input" type="text" placeholder="Add dates"
+                   [value]="checkIn()" (focus)="setDateInput($event)"
+                   (input)="checkIn.set($any($event.target).value)">
+          </div>
+          <div class="hf-field hf-half">
+            <label class="hf-label">Check out</label>
+            <input class="hf-input" type="text" placeholder="Add dates"
+                   [value]="checkOut()" (focus)="setDateInput($event)"
+                   (input)="checkOut.set($any($event.target).value)">
+          </div>
+        </div>
+        <div class="hf-row">
+          <div class="hf-field hf-half">
+            <label class="hf-label">Adults</label>
+            <select class="hf-input hf-select"
+                    [value]="guests()" (change)="guests.set(+$any($event.target).value)">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5+</option>
+            </select>
+          </div>
+          <div class="hf-field hf-half">
+            <label class="hf-label">Children</label>
+            <select class="hf-input hf-select"
+                    [value]="children()" (change)="children.set(+$any($event.target).value)">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="hf-submit">Search</button>
+      </form>
+    </div>
+
+    <!-- Hero slideshow (right) -->
+    @if (heroSlides().length) {
+    <div class="hero-slideshow-wrap">
+      <div class="hero-slideshow-frame">
+        <div class="hero-deco-border"></div>
+
+        <div class="hero-slides">
+          @for (slide of heroSlides(); track slide.src) {
+            <div class="hero-slide" [class.active]="$index === heroSlideIndex"
+                 [class.prev]="$index === heroPrevIndex">
+              <img [src]="slide.src" [alt]="slide.caption">
+              <div class="hero-slide-caption">
+                <span class="hero-caption-dot"></span>
+                {{ slide.caption }}
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="hero-slide-dots">
+          @for (slide of heroSlides(); track slide.src) {
+            <button class="hero-dot" [class.active]="$index === heroSlideIndex"
+                    (click)="goToSlide($index)" [attr.aria-label]="'Go to slide ' + ($index + 1)">
+            </button>
+          }
+        </div>
+
+        <button class="hero-arrow hero-arrow-prev" (click)="prevSlide()" aria-label="Previous">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="hero-arrow hero-arrow-next" (click)="nextSlide()" aria-label="Next">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    }
+
+  </div>
+</section>
+
+<!-- ─── Featured listings ─────────────────────────────────────────── -->
+@if (featuredListings().length) {
+<section class="ab-section">
+  <div class="ab-section-inner">
+    <h2 class="ab-section-title">Stays across Kenya</h2>
+    <p class="ab-price-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#FF385C" style="display:inline;vertical-align:middle;margin-right:4px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      Prices in Kenyan Shillings · All fees included
+    </p>
+
+    <div class="ab-listings-grid">
+      @for (listing of featuredListings().slice(0, 4); track listing.id) {
+        <app-property-card [listing]="listing" [linkToListing]="false"/>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- ─── Explore by destination ────────────────────────────────────── -->
+@if (destinations().length) {
+<section class="ab-section ab-section-alt">
+  <div class="ab-section-inner">
+    <h2 class="ab-section-title">Explore by destination</h2>
+    <p class="ab-section-sub">From the highland forests to the coral coast — Kenya has a stay for every kind of trip.</p>
+    <div class="dest-grid">
+      @for (dest of destinations(); track dest.name) {
+        <a class="dest-card" [routerLink]="['/dashboard']" [queryParams]="{destination: dest.name}">
+          <img [src]="dest.img" [alt]="dest.name">
+          <div class="dest-overlay">
+            <span class="dest-name">{{ dest.name }}</span>
+            <span class="dest-count">{{ dest.count }} stays</span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- ─── More properties ───────────────────────────────────────────── -->
+@if (featuredListings().length > 4) {
+<section class="ab-section">
+  <div class="ab-section-inner">
+    <h2 class="ab-section-title">More Kenyan stays</h2>
+    <p class="ab-section-sub">Safari camps, beach houses, city apartments and hidden highland retreats.</p>
+    <div class="ab-four-grid">
+      @for (listing of featuredListings().slice(4, 8); track listing.id) {
+        <app-property-card [listing]="listing" [linkToListing]="false"/>
+      }
+    </div>
+    <button type="button" class="ab-explore-more" routerLink="/dashboard">Explore all stays</button>
+  </div>
+</section>
+}
+
+<!-- ─── Benefits row ─────────────────────────────────────────────── -->
+<section class="ab-benefits">
+  <div class="ab-section-inner">
+    <div class="ab-benefits-grid">
+      <div class="ab-benefit">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <h3>Flexible cancellation</h3>
+        <p>Review each stay’s cancellation policy before you book.</p>
+      </div>
+      <div class="ab-benefit">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3>Compare your options</h3>
+        <p>Check each stay’s location, amenities and price to find the right fit.</p>
+      </div>
+      <div class="ab-benefit">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <h3>Booking details</h3>
+        <p>Your booking information is saved to your Nestora account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Guest favorites ───────────────────────────────────────────── -->
+@if (guestFavorites().length) {
+<section class="ab-section ab-section-alt">
+  <div class="ab-section-inner">
+    <h2 class="ab-section-title">Guest favorites in Kenya</h2>
+    <p class="ab-section-sub">The most loved stays based on ratings, reviews and reliability — all across Kenya.</p>
+    <div class="ab-four-grid">
+      @for (listing of guestFavorites(); track listing.id) {
+        <app-property-card [listing]="listing" [linkToListing]="false"/>
+      }
+    </div>
+    <button type="button" class="ab-explore-more" routerLink="/dashboard">Explore more</button>
+  </div>
+</section>
+}

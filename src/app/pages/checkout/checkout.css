@@ -1,0 +1,66 @@
+/* ─── Checkout — mobile refinements over the Tailwind layout ──────────── */
+
+@media (max-width: 767.98px) {
+  .py-10 {
+    padding-top: 20px;
+    padding-bottom: 48px;
+  }
+
+  /* Two-column (form + summary) layout collapses to a single column;
+     the booking summary stacks below the form. */
+  .grid.gap-10 {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .lg\:col-span-2 .sticky {
+    position: static;
+  }
+
+  .h-48 {
+    height: 200px;
+  }
+
+  .card.p-7 {
+    padding: 20px 16px;
+  }
+
+  nav.flex.items-center {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  /* Stepper wraps instead of overflowing */
+  .flex.items-center.gap-4 {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .grid.grid-cols-2 {
+    gap: 12px;
+  }
+
+  .flex.gap-3.justify-center {
+    flex-wrap: wrap;
+  }
+
+  .flex.gap-3 {
+    flex-wrap: wrap;
+  }
+
+  .text-4xl {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .card .grid.grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .py-16 {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+}

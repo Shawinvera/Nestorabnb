@@ -1,0 +1,18 @@
+<main class="tp-page">
+  <section class="tp-section">
+    <header class="tp-heading">
+      <h1>Hotels</h1>
+      <p>Hotel stays listed on Nestora</p>
+    </header>
+
+    @if (listings().length) {
+      <div class="tp-listing-grid">
+        @for (listing of listings(); track listing.id) {
+          <app-property-card [listing]="listing"/>
+        }
+      </div>
+    } @else {
+      <p class="tp-empty">No hotel listings are available yet.</p>
+    }
+  </section>
+</main>

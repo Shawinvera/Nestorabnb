@@ -1,0 +1,83 @@
+@if (linkToListing) {
+  <a [routerLink]="['/listing', listing.id]" class="ab-card" style="text-decoration:none;color:inherit;display:block;">
+    <ng-container [ngTemplateOutlet]="cardContent"></ng-container>
+  </a>
+} @else {
+  <article class="ab-card">
+    <ng-container [ngTemplateOutlet]="cardContent"></ng-container>
+  </article>
+}
+
+<ng-template #cardContent>
+  <!-- Image container -->
+  <div class="ab-card-img-wrap">
+    <img [src]="listing.images[currentImageIndex]" [alt]="listing.title" class="ab-card-img">
+
+    <!-- Dot nav -->
+    @if (listing.images.length > 1) {
+      <div class="ab-card-dots">
+        @for (img of listing.images; track $index) {
+          <span class="ab-card-dot" [class.active]="$index === currentImageIndex"></span>
+        }
+      </div>
+
+      <button (click)="prevImage($event)" class="ab-card-nav ab-card-nav-prev">
+        <svg width="10" height="10" fill="none" stroke="#222" viewBox="0 0 24 24" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <button (click)="nextImage($event)" class="ab-card-nav ab-card-nav-next">
+        <svg width="10" height="10" fill="none" stroke="#222" viewBox="0 0 24 24" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    }
+
+    <!-- Save heart -->
+    @if (linkToListing) {
+      <button (click)="toggleSave($event)" class="ab-card-heart"
+              [class.saved]="isSaved">
+        <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 28c7-4.73 14-10 14-17a6.98 6.98 0 0 0-7-7c-1.8 0-3.58.68-4.95 2.05L16 8.1l-2.05-2.05a6.98 6.98 0 0 0-9.9 9.9L16 28z"
+                [attr.fill]="isSaved ? '#FF385C' : 'rgba(0,0,0,0)'"
+                [attr.stroke]="isSaved ? 'none' : '#fff'"
+                stroke-width="2"/>
+        </svg>
+      </button>
+    }
+
+    <!-- Guest favorite / Superhost badge -->
+    @if (listing.rating >= 4.8 && listing.reviewCount >= 10) {
+      <div class="ab-card-badge">Guest favorite</div>
+    } @else if (listing.instantBook) {
+      <div class="ab-card-badge">Instant book</div>
+    }
+  </div>
+
+  <!-- Card body -->
+  <div class="ab-card-body">
+    <h3 class="ab-card-title">{{ listing.title }}</h3>
+    <p class="ab-card-loc">{{ listing.location.city }}, {{ listing.location.country }}</p>
+    <span class="ab-card-type">{{ listing.spaceType || 'Vacation rental' }}</span>
+    <div class="ab-card-review">
+      <strong>{{ listing.rating.toFixed(1) }}</strong>
+      <span class="ab-review-label">{{ listing.rating >= 4.5 ? 'Exceptional' : 'Guest rating' }}</span>
+      <span class="ab-review-count">{{ listing.reviewCount.toLocaleString() }} reviews</span>
+    </div>
+    <p class="ab-card-description" [class.expanded]="descriptionExpanded">{{ listing.description }}</p>
+    @if (listing.description.length > 120) {
+      <button type="button" class="ab-card-more" (click)="toggleDescription($event)">
+        {{ descriptionExpanded ? 'Show less' : 'Show more' }}
+      </button>
+    }
+    <div class="ab-card-price">
+      <strong>KSh {{ listing.pricePerNight.toLocaleString() }}</strong>
+      <span> / night</span>
+    </div>
+  </div>
+</ng-template>
+
+<style>
+  .ab-card:hover .ab-card-img { transform: scale(1.04); }
+  .ab-card:hover .ab-card-nav { opacity: 1 !important; }
+</style>

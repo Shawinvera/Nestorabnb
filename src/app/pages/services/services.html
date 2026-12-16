@@ -1,0 +1,36 @@
+<main class="tp-page">
+  <div class="tp-shell">
+    <header class="tp-heading">
+      <p class="tp-eyebrow">EXTRAS FROM NESTORA HOSTS</p>
+      <h1>Services</h1>
+      <p>Discover helpful extras offered by hosts with their stays.</p>
+    </header>
+
+    @if (offers().length) {
+      <div class="tp-grid">
+        @for (offer of offers(); track offer.listing.id + offer.name) {
+          <a class="tp-card" [routerLink]="['/listing', offer.listing.id]">
+            @if (offer.listing.images[0]) {
+              <img class="tp-card-image" [src]="offer.listing.images[0]" [alt]="offer.listing.title">
+            } @else {
+              <div class="tp-card-image tp-card-placeholder" aria-hidden="true">Nestora</div>
+            }
+            <div class="tp-card-copy">
+              <p class="tp-card-location">{{ offer.listing.location.city }}, {{ offer.listing.location.country }}</p>
+              <h2>{{ offer.name }}</h2>
+              <p class="tp-card-listing">Offered with {{ offer.listing.title }}</p>
+              <span class="tp-card-link">View stay <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        }
+      </div>
+    } @else {
+      <section class="tp-empty">
+        <div class="tp-empty-icon" aria-hidden="true">✦</div>
+        <h2>No services available yet</h2>
+        <p>Services added to published listings will appear here.</p>
+        <a routerLink="/host">Become a host</a>
+      </section>
+    }
+  </div>
+</main>

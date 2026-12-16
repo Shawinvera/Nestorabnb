@@ -1,0 +1,69 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+
+      <!-- Brand -->
+      <div class="footer-brand">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <svg viewBox="0 0 1000 1000" fill="#FF385C" style="width:26px;height:26px;flex-shrink:0;">
+            <path d="M499.3 736.7c-51-64-81-120.1-91-168.1-10-39-6-70 11-93 18-27 45-40 80-40s62 13 80 40c17 23 21 54 11 93-10 48-40 104.2-91 168.1zm362.2 43c-7 47-39 86-83 105-85 37-169.1-22-241.1-102 119.1-149.1 141.1-265.1 90.1-348.1-29-48-78-72-128.1-72-51 0-100 24-128.1 72-51 83-29 199 90.1 348.1-72 80-156.1 139.1-241.1 102-44-19-76-58-83-105-14-82 44-148.1 109.1-217.1 54-57 110.1-116.1 143.1-186.1 17-35 27-72 36-108.1 8-32 15-63 24-91 23-71 79-123.1 144.1-123.1 65 0 121.1 52 144.1 123.1 9 28 16 59 24 91 9 36.1 19 73.1 36 108.1 33 70 89.1 129.1 143.1 186.1 65 69 123.1 135.1 109.1 217.1z"/>
+          </svg>
+          <span style="font-size:1.3rem;font-weight:800;color:#FF385C;letter-spacing:-0.04em;">nestora</span>
+        </div>
+        <p style="font-size:0.875rem;color:#767676;line-height:1.7;margin:0 0 24px;max-width:260px;">
+          Find extraordinary places to stay across Kenya. Every stay tells a story.
+        </p>
+        <div style="display:flex;gap:8px;">
+          @for (s of socials; track s.name) {
+            <a [href]="s.href"
+               style="width:36px;height:36px;border-radius:50%;border:1px solid #dddddd;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#222222;text-decoration:none;transition:background 0.15s,border-color 0.15s;"
+               onmouseenter="this.style.background='#f7f7f7';this.style.borderColor='#aaaaaa'"
+               onmouseleave="this.style.background='transparent';this.style.borderColor='#dddddd'">
+              {{ s.abbr }}
+            </a>
+          }
+        </div>
+      </div>
+
+      <!-- Discover -->
+      <div class="footer-column">
+        <h4 style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#aaaaaa;margin:0 0 18px;">Discover</h4>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;">
+          @for (l of discoverLinks; track l) {
+            <li>
+              <a href="#" style="font-size:0.875rem;color:#484848;text-decoration:none;transition:color 0.15s;"
+                 onmouseenter="this.style.color='#222222'" onmouseleave="this.style.color='#484848'">{{ l }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Hosting -->
+      <div class="footer-column">
+        <h4 style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#aaaaaa;margin:0 0 18px;">Hosting</h4>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;">
+          @for (l of hostLinks; track l) {
+            <li>
+              <a href="#" style="font-size:0.875rem;color:#484848;text-decoration:none;transition:color 0.15s;"
+                 onmouseenter="this.style.color='#222222'" onmouseleave="this.style.color='#484848'">{{ l }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="border-top:1px solid #ebebeb;padding-top:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <p style="font-size:0.78rem;color:#aaaaaa;margin:0;">&copy; 2025 Nestora, Inc. All rights reserved.</p>
+      <div style="display:flex;gap:20px;">
+        <a href="#" style="font-size:0.78rem;color:#767676;text-decoration:none;transition:color 0.15s;"
+           onmouseenter="this.style.color='#222222'" onmouseleave="this.style.color='#767676'">Privacy</a>
+        <a href="#" style="font-size:0.78rem;color:#767676;text-decoration:none;transition:color 0.15s;"
+           onmouseenter="this.style.color='#222222'" onmouseleave="this.style.color='#767676'">Terms</a>
+        <a href="#" style="font-size:0.78rem;color:#767676;text-decoration:none;transition:color 0.15s;"
+           onmouseenter="this.style.color='#222222'" onmouseleave="this.style.color='#767676'">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,243 @@
+@if (listing(); as l) {
+  <main class="property-page">
+    <header class="property-heading">
+      <div class="property-heading-copy">
+        <p class="property-eyebrow">{{ l.spaceType || (l.type + ' stay') }}</p>
+        <h1>{{ l.title }}</h1>
+        <div class="property-location">
+          <span aria-hidden="true">⌖</span>
+          <span>{{ l.location.address }}, {{ l.location.city }}, {{ l.location.country }}</span>
+          <button type="button" (click)="scrollToLocation()">Show map</button>
+        </div>
+        <div class="property-rating-line">
+          <app-rating-stars [rating]="l.rating" [count]="l.reviewCount"/>
+          @if (l.host.superhost) {
+            <span class="host-badge">Highly rated host</span>
+          }
+        </div>
+      </div>
+      <div class="property-heading-actions">
+        <button type="button" class="detail-action" (click)="toggleSave()">
+          <span aria-hidden="true">{{ isSaved ? '♥' : '♡' }}</span>
+          {{ isSaved ? 'Saved' : 'Save' }}
+        </button>
+        <button type="button" class="detail-action" (click)="scrollToAvailability()">See availability</button>
+      </div>
+    </header>
+
+    <section class="property-gallery" aria-label="Property photos">
+      <div
+        class="gallery-media"
+        [class.has-thumbnails]="l.images.length > 3"
+        [class.single-photo]="l.images.length < 2"
+        [class.two-photos]="l.images.length === 2">
+        <div class="gallery-main-row">
+          <button type="button" class="gallery-main" (click)="currentImage.set(0); galleryOpen.set(true)">
+            <img [src]="l.images[0]" [alt]="l.title">
+          </button>
+          <div class="gallery-side-photos">
+            @for (img of l.images.slice(1, 3); track $index) {
+              <button type="button" class="gallery-tile" (click)="currentImage.set($index + 1); galleryOpen.set(true)">
+                <img [src]="img" [alt]="l.title + ' photo ' + ($index + 2)">
+                @if ($index === 1 && l.images.length > 3) {
+                  <span class="gallery-more">+{{ l.images.length - 3 }} photos</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+        @if (l.images.length > 3) {
+          <div class="gallery-thumbnails">
+            @for (img of l.images.slice(3, 8); track $index) {
+              <button type="button" class="gallery-thumbnail" (click)="currentImage.set($index + 3); galleryOpen.set(true)">
+                <img [src]="img" [alt]="l.title + ' photo ' + ($index + 4)">
+                @if ($index === 4 && l.images.length > 8) {
+                  <span class="gallery-more">+{{ l.images.length - 8 }} photos</span>
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <aside class="gallery-aside">
+        <div class="gallery-rating-panel">
+          <div>
+            <strong>{{ l.rating >= 4.8 ? 'Exceptional' : 'Guest rating' }}</strong>
+            <span>{{ l.reviewCount.toLocaleString() }} reviews</span>
+          </div>
+          <span class="gallery-score">{{ l.rating.toFixed(1) }}</span>
+          <div class="host-rating"><strong>Host rating</strong><span>{{ l.host.rating.toFixed(1) }}</span></div>
+        </div>
+        <div class="gallery-map" id="property-map">
+          <app-leaflet-map [pins]="mapPins()" [center]="mapCenter()" [zoom]="13" height="100%"/>
+          <button type="button" class="map-open-button" (click)="openMap()">Show on map</button>
+        </div>
+      </aside>
+    </section>
+
+    @if (galleryOpen()) {
+      <div class="gallery-modal" role="dialog" aria-modal="true" aria-label="Property photo gallery">
+        <button type="button" class="gallery-close" (click)="galleryOpen.set(false)" aria-label="Close gallery">×</button>
+        <button type="button" class="gallery-prev" (click)="currentImage.set((currentImage() - 1 + l.images.length) % l.images.length)" aria-label="Previous photo">‹</button>
+        <img [src]="l.images[currentImage()]" [alt]="l.title + ' photo ' + (currentImage() + 1)">
+        <button type="button" class="gallery-next" (click)="currentImage.set((currentImage() + 1) % l.images.length)" aria-label="Next photo">›</button>
+        <span class="gallery-count">{{ currentImage() + 1 }} / {{ l.images.length }}</span>
+      </div>
+    }
+
+    <div class="property-layout">
+      <div class="property-main">
+        <section class="property-highlights">
+          <div class="highlight-item">
+            <span class="highlight-icon">⌂</span>
+            <div><strong>{{ l.spaceType || (l.type | titlecase) }}</strong><span>Type of stay</span></div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-icon">♙</span>
+            <div><strong>Up to {{ l.maxGuests }} guests</strong><span>{{ l.bedrooms }} bedrooms · {{ l.bathrooms }} bathrooms</span></div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-icon">★</span>
+            <div><strong>{{ l.rating }} guest rating</strong><span>{{ l.reviewCount }} reviews</span></div>
+          </div>
+        </section>
+
+        <section class="property-section property-description">
+          <h2>About this place</h2>
+          <p>{{ l.description }}</p>
+          @if (l.highlights?.length) {
+            <ul class="highlight-list">
+              @for (highlight of l.highlights; track highlight) {
+                <li><span>✓</span>{{ highlight }}</li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="property-section">
+          <div class="section-title-row">
+            <div>
+              <h2>Facilities</h2>
+              <p>Everything this stay offers</p>
+            </div>
+            @if (l.amenities.length > 8) {
+              <button type="button" class="text-action" (click)="showAllAmenities.update(v => !v)">
+                {{ showAllAmenities() ? 'Show fewer' : 'Show all facilities' }}
+              </button>
+            }
+          </div>
+          <div class="facility-list">
+            @for (amenity of amenitiesShown(); track amenity) {
+              <div class="facility-item">
+                <span class="facility-icon">{{ amenityIcon(amenity) }}</span>
+                <span>{{ amenity }}</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="property-section location-section" id="property-location">
+          <div class="section-title-row">
+            <div>
+              <h2>Location</h2>
+              <p>{{ l.location.address }}, {{ l.location.city }}, {{ l.location.country }}</p>
+            </div>
+            <button type="button" class="text-action" (click)="scrollToLocation()">View map</button>
+          </div>
+          <p class="location-caption">See the property location on the map beside the photo gallery.</p>
+        </section>
+
+        <section class="property-section" id="guest-reviews">
+          <div class="section-title-row review-title-row">
+            <div>
+              <h2>Guest reviews</h2>
+              <p>{{ l.rating }} out of 5 · {{ l.reviewCount }} reviews</p>
+            </div>
+            <app-rating-stars [rating]="l.rating" [count]="l.reviewCount"/>
+          </div>
+          <div class="review-list">
+            @for (review of reviewsShown(); track review.id) {
+              <article class="review-card">
+                <div class="review-author">
+                  <img [src]="review.guestAvatar" [alt]="review.guestName">
+                  <div><strong>{{ review.guestName }}</strong><span>{{ review.date }}</span></div>
+                  <span class="review-score">{{ review.rating.toFixed(1) }}</span>
+                </div>
+                <p>{{ review.comment }}</p>
+              </article>
+            }
+          </div>
+          @if (reviews().length > 4) {
+            <button type="button" class="secondary-button" (click)="showAllReviews.update(v => !v)">
+              {{ showAllReviews() ? 'Show fewer reviews' : 'Show all ' + reviews().length + ' reviews' }}
+            </button>
+          }
+        </section>
+
+        <section class="property-section" id="property-rules">
+          <div class="section-title-row">
+            <div><h2>House rules</h2><p>Please review these details before booking.</p></div>
+          </div>
+          <div class="rules-table">
+            <div class="rule-row"><strong>Check-in</strong><span>{{ l.checkIn }}</span></div>
+            <div class="rule-row"><strong>Check-out</strong><span>{{ l.checkOut }}</span></div>
+            <div class="rule-row"><strong>Cancellation</strong><span class="capitalize">{{ l.cancellationPolicy }} cancellation policy</span></div>
+            @for (rule of l.houseRules; track rule) {
+              <div class="rule-row"><strong>Guest policy</strong><span>{{ rule }}</span></div>
+            }
+          </div>
+          @if (l.safetyDetails?.length) {
+            <h3 class="fine-print-heading">Safety & property details</h3>
+            <div class="rules-table">
+              @for (detail of l.safetyDetails; track detail) {
+                <div class="rule-row"><strong>Safety</strong><span>{{ detail }}</span></div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+
+      <aside class="booking-sidebar" id="availability">
+        <div class="booking-card">
+          <div class="booking-price-line">
+            <div><strong>KSh {{ l.pricePerNight.toLocaleString() }}</strong><span> / night</span></div>
+            <div class="booking-rating"><span>★</span>{{ l.rating }}</div>
+          </div>
+          <h2>Check availability</h2>
+          <div class="booking-inputs">
+            <label><span>Check-in</span><input type="date" [ngModel]="checkIn()" (ngModelChange)="checkIn.set($event)"></label>
+            <label><span>Check-out</span><input type="date" [ngModel]="checkOut()" (ngModelChange)="checkOut.set($event)"></label>
+            <label class="guest-input">
+              <span>Guests</span>
+              <select [ngModel]="guests()" (ngModelChange)="guests.set($event)">
+                @for (n of [1,2,3,4,5,6,7,8]; track n) {
+                  <option [value]="n" [disabled]="n > l.maxGuests">{{ n }} guest{{ n > 1 ? 's' : '' }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <button type="button" class="reserve-button" (click)="reserve()">
+            {{ l.instantBook ? 'Reserve' : 'Request to book' }}
+          </button>
+          @if (pricing(); as p) {
+            <div class="price-breakdown">
+              <div><span>KSh {{ l.pricePerNight.toLocaleString() }} × {{ nights() }} nights</span><span>KSh {{ p.subtotal.toLocaleString() }}</span></div>
+              <div><span>Cleaning fee</span><span>KSh {{ l.cleaningFee.toLocaleString() }}</span></div>
+              <div><span>Service fee</span><span>KSh {{ p.serviceFee.toLocaleString() }}</span></div>
+              <div><span>Taxes</span><span>KSh {{ p.taxes.toLocaleString() }}</span></div>
+              <div class="price-total"><strong>Total</strong><strong>KSh {{ p.total.toLocaleString() }}</strong></div>
+            </div>
+          } @else {
+            <p class="booking-hint">Choose your dates to see the total price.</p>
+          }
+          <p class="booking-footnote">{{ l.instantBook ? 'You will not be charged yet.' : 'Your request will be sent to the host.' }}</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+} @else {
+  <div class="property-loading">
+    <span class="spinner spinner-dark"></span>
+    <p>Loading property…</p>
+  </div>
+}

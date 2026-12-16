@@ -1,0 +1,58 @@
+.lf-map-container {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Price pin labels rendered via divIcon */
+:host ::ng-deep .map-price-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+  font-family: 'Fredoka', sans-serif;
+}
+
+:host ::ng-deep .map-price-pin:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  background: #222222;
+  color: #ffffff;
+}
+
+:host ::ng-deep .map-price-pin.active {
+  background: #222222;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transform: scale(1.1);
+}
+
+/* Override Leaflet attribution to stay subtle */
+:host ::ng-deep .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* ── Mobile ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .lf-map-container {
+    min-height: 300px;
+    height: 300px;
+  }
+
+  :host ::ng-deep .map-price-pin {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}

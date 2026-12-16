@@ -1,0 +1,42 @@
+:host {
+  display: contents;
+}
+
+.ab-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #dddddd;
+  border-radius: 20px;
+  background: #fff;
+  color: #767676;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.ab-cat-chip:hover {
+  border-color: #222222;
+  color: #222222;
+}
+
+.ab-cat-chip.active {
+  background: #222222;
+  color: #fff;
+  border-color: #222222;
+}
+
+.ab-cat-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ab-cat-label {
+  font-size: 13px;
+}
